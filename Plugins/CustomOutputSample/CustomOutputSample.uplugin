@@ -1,0 +1,3 @@
+{
+ "FileVersion":3,"Version":1,"VersionName":"0.1.0","FriendlyName":"Custom Output Sample","Description":"Evaluate a custom material output into a render target.","Category":"Rendering","CanContainContent":false,"Modules":[{"Name":"CustomOutputSample","Type":"Runtime","LoadingPhase":"PostConfigInit"}]
+}

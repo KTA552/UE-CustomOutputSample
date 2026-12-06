@@ -1,0 +1,22 @@
+#include "/Engine/Private/Common.ush"
+#include "/Engine/Generated/Material.ush"
+
+[numthreads(8, 8, 1)]
+void MainCS(uint3 ThreadId : SV_DispatchThreadID)
+{
+    uint Width, Height;
+    CustomRTParameters.OutputTexture.GetDimensions(Width, Height);
+    if (ThreadId.x >= Width || ThreadId.y >= Height) return;
+    float2 UV = (float2(ThreadId.xy) + 0.5) / float2(Width, Height);
+    float3 Color = float3(1, 0, 1); // missing output diagnostic
+#if defined(NUM_MATERIAL_OUTPUTS_GETCUSTOMRTCOLOR) && NUM_MATERIAL_OUTPUTS_GETCUSTOMRTCOLOR > 0
+    FMaterialPixelParameters P = MakeInitializedMaterialPixelParameters();
+    P.VertexColor = float4(1, 1, 1, 1);
+#if NUM_TEX_COORD_INTERPOLATORS > 0
+    UNROLL for (int i = 0; i < NUM_TEX_COORD_INTERPOLATORS; ++i)
+        P.TexCoords[i] = UV;
+#endif
+    Color = GetCustomRTColor0(P);
+#endif
+    CustomRTParameters.OutputTexture[ThreadId.xy] = float4(Color, 1);
+}
